@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Container, Row, Col } from 'react-bootstrap';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Container, Row, Col, Alert } from 'react-bootstrap';
 import { validarInicio } from '../../scripts/Inicio';
+import { useAuth } from '../../context/AuthContext';
 import Formulario from '../molecules/Formulario';
 import Button from '../atoms/Button';
 import Text from '../atoms/Text';
@@ -11,31 +12,66 @@ function InicioOrganism({
   boton = "Iniciar Sesión",
   enlace = "/inicio-admin"
 }) {
-
-  // Datos que se van a ingresar
   const [correo, setCorreo] = useState("");
   const [contraseña, setContraseña] = useState("");
+  const [mensajeError, setMensajeError] = useState("");
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const { iniciarSesionValidada } = useAuth();
+
+  const esAdmin = location.pathname === "/inicio-admin" || enlace === "/inicio";
 
   const iniciarSesion = () => {
-    const error = validarInicio(correo, contraseña);
+    setMensajeError("");
+    const errorFormato = validarInicio(correo, contraseña);
 
-    if (error) return alert(error);
-    console.log("Test");
-    navigate("/arriendos");
+    if (errorFormato) {
+      setMensajeError(errorFormato);
+      return;
+    }
+
+    const resultado = iniciarSesionValidada(correo, contraseña, esAdmin);
+
+    if (!resultado.ok) {
+      setMensajeError(resultado.error);
+      return;
+    }
+
+    navigate(esAdmin ? "/vista-marina" : "/arriendos");
   };
 
   return (
     <Container className="cuadroInicio">
+      <div className="login-header">
+        <span className={`login-badge ${esAdmin ? 'badge-admin' : 'badge-cliente'}`}>
+          {esAdmin ? "ADMINISTRACIÓN" : "PORTAL SOCIOS"}
+        </span>
+        <Text variant="h1">{titulo}</Text>
+        <p className="login-subtitulo">
+          {esAdmin
+            ? "Ingresa tus credenciales de gestión del Club Náutico"
+            : "Bienvenido de vuelta al Club Náutico Valdivia"}
+        </p>
+      </div>
 
-      <Text variant="h1">{titulo}</Text>
+      {mensajeError && (
+        <Alert
+          variant="danger"
+          onClose={() => setMensajeError("")}
+          dismissible
+          className="text-start mb-4"
+        >
+          {mensajeError}
+        </Alert>
+      )}
 
       <Row>
         <Col>
           <Formulario
             label="Correo Electrónico:"
             type="email"
+            placeholder="ejemplo@correo.cl"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
           />
@@ -47,30 +83,30 @@ function InicioOrganism({
           <Formulario
             label="Contraseña:"
             type="password"
+            placeholder="••••••••"
             value={contraseña}
             onChange={(e) => setContraseña(e.target.value)}
           />
         </Col>
       </Row>
 
-      <Row>
-        <Col>
-          <Button onClick={iniciarSesion}>
-            {boton}
+      <div className="login-acciones">
+        <Button className="btn-login-principal" onClick={iniciarSesion}>
+          {boton}
+        </Button>
+
+        <div className="login-acciones-secundarias">
+          <Button className="btn-login-rol" onClick={() => navigate(esAdmin ? "/inicio" : "/inicio-admin")}>
+            {esAdmin ? "Cambiar a Cliente" : "Cambiar a Admin"}
           </Button>
 
-          <Button onClick={() => navigate(enlace)}>
-            {enlace === "/inicio"
-              ? "Cambiar a Cliente"
-              : "Cambiar a Admin"}
-          </Button>
-
-          <Button onClick={() => navigate("/registro")}>
-            Registrarse
-          </Button>
-        </Col>
-      </Row>
-
+          {!esAdmin && (
+            <Button className="btn-login-registro" onClick={() => navigate("/registro")}>
+              Crear una cuenta
+            </Button>
+          )}
+        </div>
+      </div>
     </Container>
   );
 }

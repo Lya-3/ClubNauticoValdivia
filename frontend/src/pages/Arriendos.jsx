@@ -1,12 +1,16 @@
+import { useNavigate } from "react-router-dom";
 import ArriendosContainer from "../components/organisms/ArriendosContainer";
+import Button from "../components/atoms/Button";
 import "../styles/organisms/Arriendos.css";
 
 function Arriendos() {
+    const navigate = useNavigate();
+
     const arriendos_espacios_valdivia = [
         {
             id: 'muelle',
             tipo: 'espacio',
-            img: '/imagenes/marina.webp',
+            img: '/imagenes/muelle-4.webp',
             title: 'Muelles',
             tamanos: [
                 {id: 'muelle_8', text: "8 M | 26 FT"},
@@ -25,7 +29,7 @@ function Arriendos() {
         {
             id: 'almacen',
             tipo: 'espacio',
-            img: '/imagenes/houl.webp',
+            img: '/imagenes/almacen-4.jpg',
             title: 'Almacenes',
             tamanos: [
                 {id: 'almacen_8', text: "8 M | 26 FT"},
@@ -45,7 +49,7 @@ function Arriendos() {
         {
             id: 'estacionamiento',
             tipo: 'servicio',
-            img: '/imagenes/estacionamientos.jpg',
+            img: '/imagenes/estacionamiento5.jpg',
             title: 'Estacionamiento',
             cost_text: "Introduzca el numero de dias: ",
             amount_type: "Por dia",
@@ -54,7 +58,7 @@ function Arriendos() {
         {
             id: 'pistola_agua',
             tipo: 'servicio',
-            img: '/imagenes/pistola_de_agua.webp',
+            img: '/imagenes/pistola.webp',
             title: 'Pistola de Agua',
             cost_text: "Introduzca el numero de horas: ",
             amount_type: "Por hora",
@@ -64,11 +68,11 @@ function Arriendos() {
 
     return (
         <div className="arriendo_body">            
-            <button 
+            <Button 
                 className="boton_carrito"
-                onClick={() => window.location.href = '/carrito'}>
+                onClick={() => navigate('/carrito')}>
                 Ir al Carrito
-            </button>
+            </Button>
 
             <ArriendosContainer
                 title="Espacios"

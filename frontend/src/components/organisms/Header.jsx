@@ -1,35 +1,69 @@
-import { Navbar, Nav, Container } from 'react-bootstrap';
+import { Navbar, Nav, Container, Badge } from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import Button from '../atoms/Button';
 
 function Header() {
-    return (
-        <Navbar bg="dark" variant="dark" expand="lg">
-            <Container>
-                <Navbar.Brand href="/">
-                    Club Nautico Valdivia
-                </Navbar.Brand>
+  const { usuario, cerrarSesion, esAdmin } = useAuth();
+  const navigate = useNavigate();
 
-                <Navbar.Toggle aria-controls="basic-navbar-nav"/>
+  const manejarCerrarSesion = () => {
+    cerrarSesion();
+    navigate('/');
+  };
 
-                <Navbar.Collapse id="basic-navbar-nav">
+  return (
+    <Navbar bg="dark" variant="dark" expand="lg">
+      <Container>
+        <Navbar.Brand as={Link} to="/">
+          Club Nautico Valdivia
+        </Navbar.Brand>
 
-                    <Nav className="me-auto">
-                        <Nav.Link href="/">Inicio</Nav.Link>
-                        <Nav.Link href="/muelle">Muelle</Nav.Link>
-                        <Nav.Link href="/almacenamiento">Almacenes</Nav.Link>
-                        <Nav.Link href="/servicios">Servicios</Nav.Link>
-                    </Nav>
+        <Navbar.Toggle aria-controls="basic-navbar-nav" />
 
-                    <Nav className="ms-auto">
-                        <Button href="/inicio" className="botonHeader">
-                            Iniciar Sesión
-                        </Button>
-                    </Nav>
+        <Navbar.Collapse id="basic-navbar-nav">
+          <Nav className="me-auto">
+            <Nav.Link as={Link} to="/">Inicio</Nav.Link>
+            <Nav.Link as={Link} to="/muelle">Muelle</Nav.Link>
+            <Nav.Link as={Link} to="/almacenamiento">Almacenes</Nav.Link>
+            <Nav.Link as={Link} to="/servicios">Servicios</Nav.Link>
 
-                </Navbar.Collapse>
-            </Container>
-        </Navbar>
-    );
+            {usuario && (
+              <>
+                {esAdmin && (
+                  <Nav.Link as={Link} to="/vista-marina">Vista Marina</Nav.Link>
+                )}
+                <Nav.Link as={Link} to="/arriendos">Arriendos</Nav.Link>
+                {!esAdmin && (
+                  <Nav.Link as={Link} to="/carrito">Carrito</Nav.Link>
+                )}
+              </>
+            )}
+          </Nav>
+
+          <Nav className="ms-auto align-items-lg-center gap-2">
+            {!usuario ? (
+              <Button onClick={() => navigate('/inicio')} className="botonHeader">
+                Iniciar Sesión
+              </Button>
+            ) : (
+              <>
+                <span className="text-light small me-2">
+                  {usuario.nombre || usuario.correo}{' '}
+                  <Badge bg={esAdmin ? 'warning' : 'info'} text="dark">
+                    {esAdmin ? 'Admin' : 'Socio'}
+                  </Badge>
+                </span>
+                <Button onClick={manejarCerrarSesion} className="botonHeader">
+                  Cerrar Sesión
+                </Button>
+              </>
+            )}
+          </Nav>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
+  );
 }
 
 export default Header;
