@@ -45,14 +45,8 @@ function MiPerfil() {
     cargarDatos();
     setMensajeDoc({
       tipo: 'success',
-      texto: 'Documento enviado correctamente. Quedó en estado "Pendiente" para revisión del administrador.'
+      texto: 'Documento subido correctamente. Ya está disponible para visualización de administración.'
     });
-  };
-
-  const badgeEstadoDoc = (estado) => {
-    if (estado === 'Aprobado') return <Badge bg="success">Aprobado</Badge>;
-    if (estado === 'Rechazado') return <Badge bg="danger">Rechazado</Badge>;
-    return <Badge bg="warning" text="dark">Pendiente</Badge>;
   };
 
   return (
@@ -92,7 +86,7 @@ function MiPerfil() {
         <Col lg={7}>
           <Card className="h-100 shadow-sm border-0">
             <Card.Header className="bg-dark text-white fw-semibold">
-              Documentación Náutica (Revisión Administración)
+              Documentación Náutica
             </Card.Header>
             <Card.Body>
               {mensajeDoc && (
@@ -135,9 +129,7 @@ function MiPerfil() {
                     <tr>
                       <th>Documento</th>
                       <th>Archivo</th>
-                      <th>Fecha</th>
-                      <th>Estado</th>
-                      <th>Observación Admin</th>
+                      <th>Fecha de Subida</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -146,8 +138,6 @@ function MiPerfil() {
                         <td>{doc.tipo}</td>
                         <td className="text-muted small">{doc.archivo}</td>
                         <td>{doc.fechaSubida}</td>
-                        <td>{badgeEstadoDoc(doc.estado)}</td>
-                        <td className="small text-muted">{doc.observacion || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
