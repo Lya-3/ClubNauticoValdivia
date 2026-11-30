@@ -1,12 +1,25 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Container, Row, Col, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Alert, Form } from 'react-bootstrap';
 import { validarRegistro } from '../../scripts/Registro';
 import { useAuth } from '../../context/AuthContext';
 import Formulario from '../molecules/Formulario';
 import Button from '../atoms/Button';
 import Text from '../atoms/Text';
 import '../../styles/organisms/RegistroOrganism.css';
+
+const MODELOS_VELERO = [
+  'Beneteau Oceanis 30.1 (9.5 m / 31 ft)',
+  'Beneteau Oceanis 38.1 (11.5 m / 38 ft)',
+  'Jeanneau Sun Odyssey 349 (10.3 m / 34 ft)',
+  'Jeanneau Sun Odyssey 440 (13.0 m / 43 ft)',
+  'Bavaria Cruiser 34 (10.0 m / 33 ft)',
+  'Bavaria Cruiser 46 (14.2 m / 47 ft)',
+  'Hanse 388 (11.4 m / 37 ft)',
+  'J/24 Regata (7.3 m / 24 ft)',
+  'Laser / ILCA 7 (4.2 m / 14 ft)',
+  'Otro velero / Embarcación menor'
+];
 
 function RegistroOrganism() {
   const [nombre, setNombre] = useState("");
@@ -136,13 +149,20 @@ function RegistroOrganism() {
 
       <Row className="g-3">
         <Col>
-          <Formulario
-            label="Modelo de Velero / Embarcación:"
-            type="text"
-            placeholder="Ej: Beneteau Oceanis 38"
-            value={velero}
-            onChange={(e) => setVelero(e.target.value)}
-          />
+          <Form.Group className="mb-3 text-start">
+            <Form.Label className="fw-semibold">Modelo de Velero / Embarcación:</Form.Label>
+            <Form.Select
+              value={velero}
+              onChange={(e) => setVelero(e.target.value)}
+            >
+              <option value="">Selecciona el modelo de tu embarcación...</option>
+              {MODELOS_VELERO.map((modelo) => (
+                <option key={modelo} value={modelo}>
+                  {modelo}
+                </option>
+              ))}
+            </Form.Select>
+          </Form.Group>
         </Col>
       </Row>
 

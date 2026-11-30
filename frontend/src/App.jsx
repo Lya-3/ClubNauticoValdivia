@@ -14,6 +14,8 @@ import Servicios from './pages/Servicios.jsx';
 import Arriendos from './pages/Arriendos.jsx';
 import Carrito from './pages/Carrito.jsx';
 import VistaMuelles from './pages/VistaMarina.jsx';
+import MiPerfil from './pages/MiPerfil.jsx';
+import PanelAdmin from './pages/PanelAdmin.jsx';
 
 function App() {
   return (
@@ -28,6 +30,22 @@ function App() {
         <Route path="/almacenamiento" element={<Almacenamiento />} />
         <Route path="/servicios" element={<Servicios />} />
 
+        <Route
+          path="/mi-perfil"
+          element={
+            <ProtectedRoute>
+              <MiPerfil />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/panel-admin"
+          element={
+            <ProtectedRoute rolRequerido="admin">
+              <PanelAdmin />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/arriendos"
           element={

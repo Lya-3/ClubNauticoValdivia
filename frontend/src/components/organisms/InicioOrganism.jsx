@@ -38,7 +38,7 @@ function InicioOrganism({
       return;
     }
 
-    navigate(esAdmin ? "/vista-marina" : "/arriendos");
+    navigate(esAdmin ? "/panel-admin" : "/mi-perfil");
   };
 
   return (
