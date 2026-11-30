@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Container, Row, Col, Card, Badge, Table, Form, Button, Alert, Modal } from 'react-bootstrap';
+import { Container, Row, Col, Card, Badge, Table, Form, Button, Alert, Modal, Spinner } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';
 
 const TIPOS_DOCUMENTO = [
@@ -16,21 +16,34 @@ function MiPerfil() {
 
   const [compras, setCompras] = useState([]);
   const [documentos, setDocumentos] = useState([]);
+  const [cargandoDocs, setCargandoDocs] = useState(false);
+  const [subiendoDoc, setSubiendoDoc] = useState(false);
   const [tipoDoc, setTipoDoc] = useState(TIPOS_DOCUMENTO[0]);
   const [archivoNombre, setArchivoNombre] = useState('');
   const [mensajeDoc, setMensajeDoc] = useState(null);
   const [boletaSeleccionada, setBoletaSeleccionada] = useState(null);
 
-  const cargarDatos = () => {
+  const cargarDatos = async () => {
     setCompras(obtenerCompras());
-    setDocumentos(obtenerDocumentos());
+    setCargandoDocs(true);
+    try {
+      const docs = await obtenerDocumentos();
+      setDocumentos(Array.isArray(docs) ? docs : []);
+    } catch (error) {
+      setMensajeDoc({
+        tipo: 'danger',
+        texto: 'No se pudieron cargar los documentos. Intenta recargar la página.'
+      });
+    } finally {
+      setCargandoDocs(false);
+    }
   };
 
   useEffect(() => {
     cargarDatos();
   }, [usuario]);
 
-  const manejarSubidaDoc = (e) => {
+  const manejarSubidaDoc = async (e) => {
     e.preventDefault();
     setMensajeDoc(null);
 
@@ -39,14 +52,25 @@ function MiPerfil() {
       return;
     }
 
-    subirDocumentoSocio(tipoDoc, archivoNombre.trim());
-    setArchivoNombre('');
-    e.target.reset();
-    cargarDatos();
-    setMensajeDoc({
-      tipo: 'success',
-      texto: 'Documento subido correctamente. Ya está disponible para visualización de administración.'
-    });
+    const form = e.target;
+    setSubiendoDoc(true);
+    try {
+      await subirDocumentoSocio(tipoDoc, archivoNombre.trim());
+      setArchivoNombre('');
+      form.reset();
+      await cargarDatos();
+      setMensajeDoc({
+        tipo: 'success',
+        texto: 'Documento subido correctamente. Ya está disponible para visualización de administración.'
+      });
+    } catch (error) {
+      setMensajeDoc({
+        tipo: 'danger',
+        texto: 'Ocurrió un error al subir el documento. Intenta nuevamente.'
+      });
+    } finally {
+      setSubiendoDoc(false);
+    }
   };
 
   return (
@@ -99,7 +123,11 @@ function MiPerfil() {
                 <Row className="g-2 align-items-end">
                   <Col md={6}>
                     <Form.Label className="small fw-semibold">Tipo de Documento</Form.Label>
-                    <Form.Select value={tipoDoc} onChange={(e) => setTipoDoc(e.target.value)}>
+                    <Form.Select
+                      value={tipoDoc}
+                      onChange={(e) => setTipoDoc(e.target.value)}
+                      disabled={subiendoDoc}
+                    >
                       {TIPOS_DOCUMENTO.map((doc) => (
                         <option key={doc} value={doc}>{doc}</option>
                       ))}
@@ -111,17 +139,23 @@ function MiPerfil() {
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
                       onChange={(e) => setArchivoNombre(e.target.files[0]?.name || '')}
+                      disabled={subiendoDoc}
                     />
                   </Col>
                   <Col md={2}>
-                    <Button type="submit" variant="success" className="w-100">
-                      Subir
+                    <Button type="submit" variant="success" className="w-100" disabled={subiendoDoc}>
+                      {subiendoDoc ? <Spinner animation="border" size="sm" /> : 'Subir'}
                     </Button>
                   </Col>
                 </Row>
               </Form>
 
-              {documentos.length === 0 ? (
+              {cargandoDocs ? (
+                <div className="text-center py-3 text-muted small">
+                  <Spinner animation="border" size="sm" className="me-2" />
+                  Cargando documentos...
+                </div>
+              ) : documentos.length === 0 ? (
                 <p className="text-muted small mb-0">Aún no has subido documentos de tu embarcación.</p>
               ) : (
                 <Table responsive hover size="sm" className="mb-0">

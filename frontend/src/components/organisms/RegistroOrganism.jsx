@@ -30,11 +30,12 @@ function RegistroOrganism() {
   const [direccion, setDireccion] = useState("");
   const [velero, setVelero] = useState("");
   const [mensajeError, setMensajeError] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   const navigate = useNavigate();
   const { registrarSocio } = useAuth();
 
-  const guardarRegistro = () => {
+  const guardarRegistro = async () => {
     setMensajeError("");
     const error = validarRegistro({
       nombre, correo, contraseña, contraseñaRepetida,
@@ -46,21 +47,28 @@ function RegistroOrganism() {
       return;
     }
 
-    const resultado = registrarSocio({
-      nombre: nombre.trim(),
-      correo: correo.trim(),
-      contraseña,
-      telefono: telefono.trim(),
-      direccion: direccion.trim(),
-      velero: velero.trim()
-    });
+    setCargando(true);
+    try {
+      const resultado = await registrarSocio({
+        nombre: nombre.trim(),
+        correo: correo.trim(),
+        contraseña,
+        telefono: telefono.trim(),
+        direccion: direccion.trim(),
+        velero: velero.trim()
+      });
 
-    if (!resultado.ok) {
-      setMensajeError(resultado.error);
-      return;
+      if (!resultado.ok) {
+        setMensajeError(resultado.error);
+        return;
+      }
+
+      navigate("/inicio");
+    } catch (err) {
+      setMensajeError("Ocurrió un error al intentar crear la cuenta. Intenta nuevamente.");
+    } finally {
+      setCargando(false);
     }
-
-    navigate("/inicio");
   };
 
   return (
@@ -167,12 +175,20 @@ function RegistroOrganism() {
       </Row>
 
       <div className="registro-acciones">
-        <Button className="btn-registro-cancelar" onClick={() => navigate("/inicio")}>
+        <Button
+          className="btn-registro-cancelar"
+          onClick={() => navigate("/inicio")}
+          disabled={cargando}
+        >
           Cancelar
         </Button>
 
-        <Button className="btn-registro-guardar" onClick={guardarRegistro}>
-          Crear Cuenta
+        <Button
+          className="btn-registro-guardar"
+          onClick={guardarRegistro}
+          disabled={cargando}
+        >
+          {cargando ? "Creando..." : "Crear Cuenta"}
         </Button>
       </div>
     </Container>

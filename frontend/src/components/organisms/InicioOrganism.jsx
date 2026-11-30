@@ -15,6 +15,7 @@ function InicioOrganism({
   const [correo, setCorreo] = useState("");
   const [contraseña, setContraseña] = useState("");
   const [mensajeError, setMensajeError] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,7 +23,7 @@ function InicioOrganism({
 
   const esAdmin = location.pathname === "/inicio-admin" || enlace === "/inicio";
 
-  const iniciarSesion = () => {
+  const iniciarSesion = async () => {
     setMensajeError("");
     const errorFormato = validarInicio(correo, contraseña);
 
@@ -31,14 +32,21 @@ function InicioOrganism({
       return;
     }
 
-    const resultado = iniciarSesionValidada(correo, contraseña, esAdmin);
+    setCargando(true);
+    try {
+      const resultado = await iniciarSesionValidada(correo, contraseña, esAdmin);
 
-    if (!resultado.ok) {
-      setMensajeError(resultado.error);
-      return;
+      if (!resultado.ok) {
+        setMensajeError(resultado.error);
+        return;
+      }
+
+      navigate(esAdmin ? "/panel-admin" : "/mi-perfil");
+    } catch (error) {
+      setMensajeError("Ocurrió un error al intentar iniciar sesión. Intenta nuevamente.");
+    } finally {
+      setCargando(false);
     }
-
-    navigate(esAdmin ? "/panel-admin" : "/mi-perfil");
   };
 
   return (
@@ -91,17 +99,29 @@ function InicioOrganism({
       </Row>
 
       <div className="login-acciones">
-        <Button className="btn-login-principal" onClick={iniciarSesion}>
-          {boton}
+        <Button
+          className="btn-login-principal"
+          onClick={iniciarSesion}
+          disabled={cargando}
+        >
+          {cargando ? "Iniciando..." : boton}
         </Button>
 
         <div className="login-acciones-secundarias">
-          <Button className="btn-login-rol" onClick={() => navigate(esAdmin ? "/inicio" : "/inicio-admin")}>
+          <Button
+            className="btn-login-rol"
+            onClick={() => navigate(esAdmin ? "/inicio" : "/inicio-admin")}
+            disabled={cargando}
+          >
             {esAdmin ? "Cambiar a Cliente" : "Cambiar a Admin"}
           </Button>
 
           {!esAdmin && (
-            <Button className="btn-login-registro" onClick={() => navigate("/registro")}>
+            <Button
+              className="btn-login-registro"
+              onClick={() => navigate("/registro")}
+              disabled={cargando}
+            >
               Crear una cuenta
             </Button>
           )}
